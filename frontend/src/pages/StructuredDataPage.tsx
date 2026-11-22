@@ -50,7 +50,7 @@ export const StructuredDataPage: React.FC = () => {
         <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider block">
           Target Webpage URL
         </label>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
           <input
             type="url"
             required
@@ -62,7 +62,7 @@ export const StructuredDataPage: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-2 shadow-sm disabled:opacity-50 transition-colors"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 transition-colors"
           >
             <Play className="w-3.5 h-3.5 fill-white" />
             {loading ? "Extracting..." : "Scrape Page"}

@@ -8,6 +8,7 @@ import {
   Layers,
   Settings,
   Sparkles,
+  X,
 } from "lucide-react";
 
 export type NavTab =
@@ -24,6 +25,8 @@ interface SidebarProps {
   onSelectTab: (tab: NavTab) => void;
   activeSessionsCount: number;
   activeSchedulesCount: number;
+  isOpenMobile?: boolean;
+  onCloseMobile?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -31,6 +34,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectTab,
   activeSessionsCount,
   activeSchedulesCount,
+  isOpenMobile = false,
+  onCloseMobile,
 }) => {
   const navItems = [
     { id: "dashboard" as NavTab, label: "Overview", icon: Home },
@@ -41,29 +46,47 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: "Automation & Cron",
       icon: Calendar,
       badge: activeSchedulesCount > 0 ? `${activeSchedulesCount}` : undefined,
-      badgeColor: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
+      badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-200",
     },
     { id: "structured" as NavTab, label: "Web Intelligence", icon: FileCode },
     { id: "ai" as NavTab, label: "AI Label Studio", icon: Sparkles },
     { id: "settings" as NavTab, label: "System Config", icon: Settings },
   ];
 
-  return (
-    <aside className="w-64 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 select-none">
+  const handleTabClick = (tab: NavTab) => {
+    onSelectTab(tab);
+    if (onCloseMobile) {
+      onCloseMobile();
+    }
+  };
+
+  const sidebarContent = (isMobileView = false) => (
+    <div className="flex flex-col justify-between h-full select-none">
       <div>
         {/* Brand Header */}
-        <div className="h-16 flex items-center px-6 gap-3 border-b border-slate-200">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-600 via-sky-500 to-indigo-500 flex items-center justify-center shadow-md shadow-cyan-500/20">
-            <Activity className="w-5 h-5 text-white animate-pulse" />
+        <div className="h-16 flex items-center justify-between px-6 border-b border-slate-200">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-600 via-sky-500 to-indigo-500 flex items-center justify-center shadow-md shadow-cyan-500/20">
+              <Activity className="w-5 h-5 text-white animate-pulse" />
+            </div>
+            <div>
+              <h1 className="text-base font-bold text-slate-900 tracking-tight">
+                OmniScrape
+              </h1>
+              <p className="text-[10px] font-mono tracking-wider uppercase text-cyan-600 font-semibold">
+                Enterprise Suite
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-base font-bold text-slate-900 tracking-tight">
-              OmniScrape
-            </h1>
-            <p className="text-[10px] font-mono tracking-wider uppercase text-cyan-600 font-semibold">
-              Enterprise Suite
-            </p>
-          </div>
+          {isMobileView && onCloseMobile && (
+            <button
+              onClick={onCloseMobile}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+              aria-label="Close menu"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
         {/* Live Active Scrapes Banner */}
@@ -79,7 +102,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </span>
             </div>
             <button
-              onClick={() => onSelectTab("dashboard")}
+              onClick={() => handleTabClick("dashboard")}
               className="text-[11px] underline font-medium text-cyan-700 hover:text-cyan-900"
             >
               Monitor
@@ -95,7 +118,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             return (
               <button
                 key={item.id}
-                onClick={() => onSelectTab(item.id)}
+                onClick={() => handleTabClick(item.id)}
                 className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                   isActive
                     ? "bg-cyan-50 text-cyan-900 border border-cyan-200 shadow-sm"
@@ -137,6 +160,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </p>
         </div>
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop Sidebar (hidden on mobile, visible on md+) */}
+      <aside className="hidden md:flex w-64 bg-white border-r border-slate-200 flex-col justify-between shrink-0 select-none">
+        {sidebarContent(false)}
+      </aside>
+
+      {/* Mobile Drawer (visible only on mobile when opened) */}
+      {isOpenMobile && (
+        <div className="fixed inset-0 z-50 md:hidden flex">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity animate-in fade-in"
+            onClick={onCloseMobile}
+          />
+          {/* Drawer Panel */}
+          <div className="relative w-72 max-w-[85vw] bg-white h-full z-10 shadow-2xl animate-in slide-in-from-left duration-200 flex flex-col">
+            {sidebarContent(true)}
+          </div>
+        </div>
+      )}
+    </>
   );
 };

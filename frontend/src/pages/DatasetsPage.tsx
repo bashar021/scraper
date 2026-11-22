@@ -335,31 +335,31 @@ export const DatasetsPage: React.FC<DatasetsPageProps> = ({
 
       {/* Inspect Map Modal */}
       {activeDatasetMap && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/60">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-cyan-50 text-cyan-600 border border-cyan-200 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh] sm:max-h-[85vh]">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/60">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-cyan-50 text-cyan-600 border border-cyan-200 flex items-center justify-center shrink-0">
                   <Key className="w-4 h-4" />
                 </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900">
-                    Deduplication Memory Map: {activeDatasetMap.name}
+                <div className="min-w-0">
+                  <h3 className="text-sm font-bold text-slate-900 truncate">
+                    Memory Map: {activeDatasetMap.name}
                   </h3>
                   <p className="text-[11px] text-slate-500 font-mono">
-                    {totalMapKeys} permanent keys retained across time
+                    {totalMapKeys} keys retained forever
                   </p>
                 </div>
               </div>
               <button
                 onClick={handleCloseInspectMap}
-                className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 transition-colors"
+                className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition-colors shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-3">
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-3">
               <div className="p-3 rounded-xl bg-cyan-50 border border-cyan-200 text-xs text-cyan-900">
                 🔒 <strong>Permanent Deduplication Guarantee:</strong> Every key in this table is
                 cryptographically preserved. Even if an image was deleted to save disk space, its
@@ -376,8 +376,8 @@ export const DatasetsPage: React.FC<DatasetsPageProps> = ({
                   No images have been downloaded into this dataset yet.
                 </div>
               ) : (
-                <div className="border border-slate-200 rounded-xl overflow-hidden">
-                  <table className="w-full text-left text-xs font-mono">
+                <div className="border border-slate-200 rounded-xl overflow-x-auto -mx-1 sm:mx-0">
+                  <table className="w-full text-left text-xs font-mono min-w-[500px]">
                     <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
                       <tr>
                         <th className="p-2.5">Content Hash (SHA-256)</th>

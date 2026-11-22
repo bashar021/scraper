@@ -230,13 +230,13 @@ export const MediaExplorerPage: React.FC<MediaExplorerPageProps> = ({
 
       {/* Execution Filter Banner if redirected from Execution History */}
       {sessionFilter && (
-        <div className="p-3 px-4 rounded-xl bg-cyan-50 border border-cyan-200 flex items-center justify-between text-xs animate-in fade-in">
-          <div className="flex items-center gap-2.5 text-cyan-900">
+        <div className="p-3 px-4 rounded-xl bg-cyan-50 border border-cyan-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs animate-in fade-in">
+          <div className="flex items-center gap-2.5 text-cyan-900 min-w-0">
             <Filter className="w-4 h-4 text-cyan-600 shrink-0" />
-            <span>
-              Filtered by Execution Session:{" "}
+            <span className="truncate">
+              Filtered by Session:{" "}
               <strong className="font-mono text-slate-900 bg-white px-2 py-0.5 rounded border border-slate-200 shadow-2xs">
-                {sessionFilter}
+                {sessionFilter.slice(0, 16)}...
               </strong>
             </span>
           </div>
@@ -246,10 +246,10 @@ export const MediaExplorerPage: React.FC<MediaExplorerPageProps> = ({
               setUrlState({ session_id: null }, "replace");
               if (onClearSessionId) onClearSessionId();
             }}
-            className="px-2.5 py-1 rounded-lg bg-cyan-100 hover:bg-cyan-200 text-cyan-800 border border-cyan-200 text-[11px] font-medium transition-colors flex items-center gap-1"
+            className="self-start sm:self-auto px-2.5 py-1 rounded-lg bg-cyan-100 hover:bg-cyan-200 text-cyan-800 border border-cyan-200 text-[11px] font-medium transition-colors flex items-center gap-1"
           >
             <X className="w-3 h-3" />
-            Show All Media (Clear Filter)
+            Show All Media
           </button>
         </div>
       )}
@@ -271,11 +271,11 @@ export const MediaExplorerPage: React.FC<MediaExplorerPageProps> = ({
           </div>
 
           {/* Filter Dropdowns */}
-          <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:bg-white focus:outline-none focus:border-cyan-600"
+              className="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:bg-white focus:outline-none focus:border-cyan-600"
             >
               <option value="">All Datasets</option>
               {categories.map((c) => (
@@ -288,7 +288,7 @@ export const MediaExplorerPage: React.FC<MediaExplorerPageProps> = ({
             <select
               value={gtFilter}
               onChange={(e) => setGtFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:bg-white focus:outline-none focus:border-cyan-600"
+              className="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:bg-white focus:outline-none focus:border-cyan-600"
             >
               <option value="all">All Labels</option>
               <option value="labeled">Labeled (AI/Verified)</option>
@@ -298,7 +298,7 @@ export const MediaExplorerPage: React.FC<MediaExplorerPageProps> = ({
             <select
               value={providerFilter}
               onChange={(e) => setProviderFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:bg-white focus:outline-none focus:border-cyan-600"
+              className="flex-1 sm:flex-initial px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:bg-white focus:outline-none focus:border-cyan-600"
             >
               <option value="">All Providers</option>
               <option value="bing">Bing</option>
@@ -314,12 +314,12 @@ export const MediaExplorerPage: React.FC<MediaExplorerPageProps> = ({
 
         {/* Selection Bar */}
         {selectedIds.length > 0 && (
-          <div className="p-2.5 rounded-xl bg-cyan-50 border border-cyan-200 flex items-center justify-between text-xs animate-in fade-in">
+          <div className="p-2.5 rounded-xl bg-cyan-50 border border-cyan-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs animate-in fade-in">
             <span className="font-mono text-cyan-900 font-semibold">
               {selectedIds.length} of {images.length} items selected
             </span>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={handleDownloadZip}
                 className="px-3 py-1.5 rounded-lg bg-cyan-600 text-white hover:bg-cyan-500 font-semibold flex items-center gap-1.5 shadow-sm transition-colors"

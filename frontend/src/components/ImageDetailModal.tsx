@@ -52,18 +52,18 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
   const imageUrl = getImageUrl(image.id);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
-      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-5xl max-h-[92vh] overflow-hidden flex flex-col shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
+      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-5xl max-h-[94vh] sm:max-h-[92vh] overflow-hidden flex flex-col shadow-2xl">
         {/* Header Bar */}
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-slate-50/80">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-cyan-50 border border-cyan-200 text-cyan-600 flex items-center justify-center">
+        <div className="px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-200 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 shrink-0 bg-slate-50/80">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-cyan-50 border border-cyan-200 text-cyan-600 flex items-center justify-center shrink-0">
               <ImageIcon className="w-4 h-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <h3 className="text-sm font-bold text-slate-900 tracking-tight">
-                  Image Asset Inspector
+                  Image Inspector
                 </h3>
                 <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold border border-slate-200">
                   ID: {image.id.slice(0, 8)}
@@ -77,7 +77,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 ml-auto sm:ml-0 shrink-0">
             <a
               href={imageUrl}
               download={`image_${image.id.slice(0, 8)}.webp`}
@@ -85,7 +85,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
               title="Download image file"
             >
               <Download className="w-3.5 h-3.5" />
-              Download WebP
+              <span className="hidden sm:inline">Download</span> WebP
             </a>
             <button
               onClick={onClose}
@@ -99,31 +99,31 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
         {/* Modal Content: Split View */}
         <div className="grid grid-cols-1 md:grid-cols-12 flex-1 overflow-y-auto">
           {/* Left Side: High-Resolution Visual Preview */}
-          <div className="md:col-span-7 bg-slate-100/70 p-6 flex flex-col items-center justify-center relative min-h-[380px] border-b md:border-b-0 md:border-r border-slate-200">
-            <div className="relative max-w-full max-h-[520px] rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white flex items-center justify-center">
+          <div className="md:col-span-7 bg-slate-100/70 p-4 sm:p-6 flex flex-col items-center justify-center relative min-h-[240px] sm:min-h-[360px] border-b md:border-b-0 md:border-r border-slate-200">
+            <div className="relative max-w-full max-h-[340px] sm:max-h-[500px] rounded-xl overflow-hidden shadow-sm border border-slate-200 bg-white flex items-center justify-center">
               <img
                 src={imageUrl}
                 alt={image.alt_text || "Scraped asset preview"}
-                className="max-h-[500px] w-auto max-w-full object-contain select-none"
+                className="max-h-[320px] sm:max-h-[480px] w-auto max-w-full object-contain select-none"
               />
             </div>
 
             {/* Quick Dimensions & Format Pill */}
-            <div className="mt-4 flex items-center gap-2">
-              <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 font-mono text-xs shadow-2xs">
+            <div className="mt-3 sm:mt-4 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+              <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 font-mono text-[11px] sm:text-xs shadow-2xs">
                 {image.width && image.height ? `${image.width} × ${image.height} px` : "WebP Image"}
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-cyan-700 font-mono text-xs shadow-2xs">
+              <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-cyan-700 font-mono text-[11px] sm:text-xs shadow-2xs">
                 {fileSizeKb} KB
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-emerald-700 font-mono text-xs uppercase shadow-2xs font-semibold">
-                WEBP (Lossless/High Q)
+              <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-emerald-700 font-mono text-[11px] sm:text-xs uppercase shadow-2xs font-semibold">
+                WEBP (Lossless)
               </span>
             </div>
           </div>
 
           {/* Right Side: Comprehensive Metadata Inspector */}
-          <div className="md:col-span-5 p-6 space-y-5 overflow-y-auto bg-white">
+          <div className="md:col-span-5 p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto bg-white">
             {/* Core File Specs */}
             <div className="space-y-2.5">
               <h4 className="text-[11px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">

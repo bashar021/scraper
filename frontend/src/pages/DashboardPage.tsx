@@ -112,20 +112,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             {activeSessions.map((s) => (
               <div
                 key={s.id}
-                className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center justify-between gap-4 text-xs font-mono"
+                className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono"
               >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-800">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-slate-800 break-all sm:break-normal">
                       {s.seed_url.startsWith("auto:")
                         ? `Search: "${s.seed_url.replace("auto:", "")}"`
                         : s.seed_url}
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 text-[10px] border border-cyan-200 uppercase font-sans font-medium">
+                    <span className="px-2 py-0.5 rounded bg-cyan-100 text-cyan-800 text-[10px] border border-cyan-200 uppercase font-sans font-medium shrink-0">
                       {s.scrape_type}
                     </span>
                   </div>
-                  <div className="text-[11px] text-slate-500 flex items-center gap-4 font-sans">
+                  <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-4 gap-y-1 font-sans">
                     <span>
                       Items saved:{" "}
                       <strong className="text-cyan-700 font-mono">
@@ -140,10 +140,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">
                   <button
                     onClick={() => onViewSessionMedia ? onViewSessionMedia(s.id) : onSelectTab("media")}
-                    className="px-3 py-1.5 rounded-lg bg-cyan-50 text-cyan-800 border border-cyan-200 hover:bg-cyan-100 flex items-center gap-1.5 font-sans font-semibold text-xs transition-colors"
+                    className="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg bg-cyan-50 text-cyan-800 border border-cyan-200 hover:bg-cyan-100 flex items-center justify-center gap-1.5 font-sans font-semibold text-xs transition-colors"
                     title="View Media for this session"
                   >
                     <Layers className="w-3.5 h-3.5" />
@@ -151,7 +151,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </button>
                   <button
                     onClick={() => handleStopSession(s.id)}
-                    className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 flex items-center gap-1.5 font-sans font-semibold text-xs transition-colors"
+                    className="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 flex items-center justify-center gap-1.5 font-sans font-semibold text-xs transition-colors"
                   >
                     <StopCircle className="w-3.5 h-3.5" />
                     Stop Run
@@ -164,9 +164,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       )}
 
       {/* Grid: Active Schedules & Recent Runs */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
         {/* Scheduled Automation Highlights */}
-        <div className="lg:col-span-5 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+        <div className="lg:col-span-5 p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <Calendar className="w-4 h-4 text-emerald-600" />
@@ -215,7 +215,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
 
         {/* Recent Scraping Sessions */}
-        <div className="lg:col-span-7 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+        <div className="lg:col-span-7 p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900">Recent Execution History</h3>
             <button
@@ -226,8 +226,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </button>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <div className="overflow-x-auto -mx-1 sm:mx-0">
+            <table className="w-full text-left text-xs min-w-[500px]">
               <thead>
                 <tr className="text-slate-500 border-b border-slate-200 text-[11px] uppercase">
                   <th className="pb-2.5">Target / Seed</th>
