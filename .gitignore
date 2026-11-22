@@ -1,0 +1,39 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Virtual environments & dependencies
+.venv/
+backend/.venv/
+node_modules/
+frontend/node_modules/
+
+# Build artifacts
+dist/
+frontend/dist/
+
+# Python cache
+__pycache__/
+backend/__pycache__/
+*.py[cod]
+
+# Data, databases, and Scraped images/datasets
+data/
+backend/data/
+scraped_data/
+backend/scraped_data/
+datasets/
+backend/datasets/
+images/
+backend/images/
+*.sqlite3
+*.db
+
+# Secrets and environment configs
+.env
+backend/.env
+frontend/.env
+*.env
+!.env.example
+!backend/.env.example
+!frontend/.env.example

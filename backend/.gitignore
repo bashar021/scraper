@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+ENV/
+
+# Data, SQLite databases, and Scraped media
+data/
+scraped_data/
+datasets/
+images/
+*.sqlite3
+*.db
+
+# Environment variables
+.env
+*.env
+!.env.example
+
+# OS and IDE files
+.DS_Store
+.idea/
+.vscode/
