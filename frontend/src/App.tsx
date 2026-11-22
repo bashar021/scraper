@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Menu } from "lucide-react";
+import { Loader2, Menu } from "lucide-react";
 import { Sidebar, NavTab } from "./components/Sidebar";
 import { DashboardPage } from "./pages/DashboardPage";
 import { SchedulesPage } from "./pages/SchedulesPage";
@@ -27,6 +27,8 @@ export const App: React.FC = () => {
   const [schedulePrefill, setSchedulePrefill] = useState<any>(null);
   const [mediaSessionFilter, setMediaSessionFilter] = useState<string | null>(initialUrlState.session_id || null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
 
   // Sync state on browser back/forward or programmatic URL changes
   useEffect(() => {
@@ -38,7 +40,8 @@ export const App: React.FC = () => {
     });
   }, []);
 
-  const loadData = async () => {
+  const loadData = async (silent = false) => {
+    if (!silent) setIsSyncing(true);
     try {
       const [sRes, dRes, sessRes, schedRes] = await Promise.all([
         getStats().catch(() => null),
@@ -52,12 +55,15 @@ export const App: React.FC = () => {
       setSchedules(schedRes);
     } catch (e) {
       console.error(e);
+    } finally {
+      setIsSyncing(false);
+      setIsInitialLoading(false);
     }
   };
 
   useEffect(() => {
-    loadData();
-    const interval = setInterval(loadData, 4000);
+    loadData(false);
+    const interval = setInterval(() => loadData(true), 4000);
     return () => clearInterval(interval);
   }, []);
 
@@ -125,6 +131,12 @@ export const App: React.FC = () => {
             <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-600 truncate">
               {currentTab === "dashboard" ? "Overview" : currentTab}
             </h2>
+            {isSyncing && (
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-50 border border-cyan-200 text-[10px] font-mono text-cyan-800 animate-in fade-in">
+                <Loader2 className="w-3 h-3 animate-spin text-cyan-600" />
+                Live Sync
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">

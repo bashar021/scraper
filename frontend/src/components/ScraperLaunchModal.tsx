@@ -4,6 +4,7 @@ import {
   Database,
   Globe,
   Layers,
+  Loader2,
   Play,
   Plus,
   ShieldCheck,
@@ -426,8 +427,8 @@ export const ScraperLaunchModal: React.FC<ScraperLaunchModalProps> = ({
                 disabled={loading}
                 className="flex-1 sm:flex-initial px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-cyan-500 hover:to-sky-500 text-white font-bold text-xs shadow-md shadow-cyan-600/20 flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors"
               >
-                <Play className="w-3.5 h-3.5 fill-white" />
-                {loading ? "Starting..." : "Start Scraping"}
+                {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5 fill-white" />}
+                {loading ? "Launching Job..." : "Start Scraping"}
               </button>
             </div>
           </div>

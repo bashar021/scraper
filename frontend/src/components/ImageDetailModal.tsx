@@ -11,6 +11,7 @@ import {
   Info,
   Key,
   Layers,
+  Loader2,
   ShieldCheck,
   Trash2,
   X,
@@ -36,6 +37,7 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
   if (!image) return null;
 
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const copyToClipboard = (text: string, keyName: string) => {
     navigator.clipboard.writeText(text);
@@ -320,20 +322,26 @@ export const ImageDetailModal: React.FC<ImageDetailModalProps> = ({
               </span>
               <button
                 type="button"
-                onClick={() => {
+                disabled={isDeleting}
+                onClick={async () => {
                   if (
                     confirm(
                       "Delete this image? Its deduplication hash key will be permanently kept in memory so it is never re-downloaded from the internet."
                     )
                   ) {
-                    onDelete(image.id);
-                    onClose();
+                    setIsDeleting(true);
+                    try {
+                      await onDelete(image.id);
+                      onClose();
+                    } finally {
+                      setIsDeleting(false);
+                    }
                   }
                 }}
-                className="text-xs px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 flex items-center gap-1.5 font-medium transition-colors"
+                className="text-xs px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 flex items-center gap-1.5 font-medium transition-colors disabled:opacity-50"
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                Delete Image
+                {isDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+                {isDeleting ? "Deleting..." : "Delete Image"}
               </button>
             </div>
           </div>

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   AlertCircle,
   Calendar,
@@ -6,6 +6,7 @@ import {
   Clock,
   ExternalLink,
   Layers,
+  Loader2,
   Pause,
   Play,
   RotateCw,
@@ -43,31 +44,61 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const recentSessions = sessions.slice(0, 10);
   const enabledSchedules = schedules.filter((s) => s.is_enabled);
 
+  const [actionLoading, setActionLoading] = useState<Record<string, "stop" | "rerun">>({});
+  const [triggeringScheduleId, setTriggeringScheduleId] = useState<string | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const handleManualRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setTimeout(() => setIsRefreshing(false), 400);
+    }
+  };
+
   const handleStopSession = async (id: string) => {
+    setActionLoading((prev) => ({ ...prev, [id]: "stop" }));
     try {
       await stopSession(id);
       onRefresh();
     } catch (e: any) {
       alert(`Stop error: ${e.message}`);
+    } finally {
+      setActionLoading((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
     }
   };
 
   const handleRerunSession = async (id: string) => {
+    setActionLoading((prev) => ({ ...prev, [id]: "rerun" }));
     try {
       await rerunSession(id);
       onRefresh();
     } catch (e: any) {
       alert(`Rerun error: ${e.message}`);
+    } finally {
+      setActionLoading((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
     }
   };
 
   const handleTriggerSchedule = async (id: string) => {
+    setTriggeringScheduleId(id);
     try {
       await triggerScheduleNow(id);
       alert("Scheduled job triggered immediately!");
       onRefresh();
     } catch (e: any) {
       alert(`Trigger error: ${e.message}`);
+    } finally {
+      setTriggeringScheduleId(null);
     }
   };
 
@@ -80,11 +111,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <p className="text-xs text-slate-500">Live operational metrics and storage consumption</p>
         </div>
         <button
-          onClick={onRefresh}
-          className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 shadow-sm transition-colors"
+          onClick={handleManualRefresh}
+          disabled={isRefreshing}
+          className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 shadow-sm transition-colors disabled:opacity-50"
           title="Refresh metrics"
         >
-          <RotateCw className="w-4 h-4" />
+          <RotateCw className={`w-4 h-4 ${isRefreshing ? "animate-spin text-cyan-600" : ""}`} />
         </button>
       </div>
 
@@ -151,10 +183,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </button>
                   <button
                     onClick={() => handleStopSession(s.id)}
-                    className="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 flex items-center justify-center gap-1.5 font-sans font-semibold text-xs transition-colors"
+                    disabled={actionLoading[s.id] === "stop"}
+                    className="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 flex items-center justify-center gap-1.5 font-sans font-semibold text-xs transition-colors disabled:opacity-50"
                   >
-                    <StopCircle className="w-3.5 h-3.5" />
-                    Stop Run
+                    {actionLoading[s.id] === "stop" ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        Stopping...
+                      </>
+                    ) : (
+                      <>
+                        <StopCircle className="w-3.5 h-3.5" />
+                        Stop Run
+                      </>
+                    )}
                   </button>
                 </div>
               </div>
@@ -203,10 +245,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </div>
                   <button
                     onClick={() => handleTriggerSchedule(sched.id)}
-                    className="p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-xs"
+                    disabled={triggeringScheduleId === sched.id}
+                    className="p-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-xs disabled:opacity-50"
                     title="Run Now"
                   >
-                    <Play className="w-3.5 h-3.5 fill-slate-700" />
+                    {triggeringScheduleId === sched.id ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-cyan-600" />
+                    ) : (
+                      <Play className="w-3.5 h-3.5 fill-slate-700" />
+                    )}
                   </button>
                 </div>
               ))}
@@ -288,11 +335,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                           </button>
                           <button
                             onClick={() => handleRerunSession(sess.id)}
-                            className="text-slate-500 hover:text-cyan-700 text-xs inline-flex items-center gap-1 transition-colors"
+                            disabled={actionLoading[sess.id] === "rerun"}
+                            className="text-slate-500 hover:text-cyan-700 text-xs inline-flex items-center gap-1 transition-colors disabled:opacity-50"
                             title="Rerun this scrape"
                           >
-                            <RotateCw className="w-3 h-3" />
-                            Rerun
+                            <RotateCw className={`w-3 h-3 ${actionLoading[sess.id] === "rerun" ? "animate-spin text-cyan-600" : ""}`} />
+                            {actionLoading[sess.id] === "rerun" ? "Rerunning..." : "Rerun"}
                           </button>
                         </div>
                       </td>

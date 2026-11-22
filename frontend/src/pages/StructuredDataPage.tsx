@@ -5,6 +5,7 @@ import {
   ExternalLink,
   FileText,
   Globe,
+  Loader2,
   Play,
   Search,
 } from "lucide-react";
@@ -64,7 +65,7 @@ export const StructuredDataPage: React.FC = () => {
             disabled={loading}
             className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 transition-colors"
           >
-            <Play className="w-3.5 h-3.5 fill-white" />
+            {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5 fill-white" />}
             {loading ? "Extracting..." : "Scrape Page"}
           </button>
         </div>
@@ -73,6 +74,17 @@ export const StructuredDataPage: React.FC = () => {
       {error && (
         <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
           {error}
+        </div>
+      )}
+
+      {/* Loading Skeleton */}
+      {loading && !result && (
+        <div className="p-8 rounded-2xl bg-white border border-slate-200 text-center space-y-3 animate-in fade-in shadow-xs">
+          <Loader2 className="w-8 h-8 text-indigo-600 animate-spin mx-auto" />
+          <h4 className="text-sm font-semibold text-slate-800">Extracting Clean Markdown & Metadata...</h4>
+          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            Parsing DOM tree, stripping boilerplate/ads, and converting HTML semantic blocks into standardized markdown.
+          </p>
         </div>
       )}
 

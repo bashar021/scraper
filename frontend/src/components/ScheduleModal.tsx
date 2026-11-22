@@ -3,6 +3,7 @@ import {
   Calendar,
   Clock,
   Layers,
+  Loader2,
   Sparkles,
   X,
 } from "lucide-react";
@@ -306,8 +307,9 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs disabled:opacity-50 shadow-sm transition-colors text-center"
+              className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs disabled:opacity-50 shadow-sm transition-colors text-center inline-flex items-center justify-center gap-1.5"
             >
+              {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {loading ? "Saving..." : existingSchedule ? "Update Schedule" : "Create Schedule"}
             </button>
           </div>

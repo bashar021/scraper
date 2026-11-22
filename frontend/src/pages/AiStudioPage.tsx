@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
+  Loader2,
   Play,
   RotateCw,
   Sparkles,
@@ -24,6 +25,7 @@ export const AiStudioPage: React.FC<AiStudioPageProps> = ({ categories }) => {
   const [limit, setLimit] = useState<number>(50);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [stoppingJobId, setStoppingJobId] = useState<string | null>(null);
 
   const fetchState = async () => {
     try {
@@ -70,11 +72,14 @@ export const AiStudioPage: React.FC<AiStudioPageProps> = ({ categories }) => {
   };
 
   const handleStop = async (id: string) => {
+    setStoppingJobId(id);
     try {
       await stopLabelJob(id);
       fetchState();
     } catch (e: any) {
       alert(`Stop error: ${e.message}`);
+    } finally {
+      setStoppingJobId(null);
     }
   };
 
@@ -253,9 +258,17 @@ export const AiStudioPage: React.FC<AiStudioPageProps> = ({ categories }) => {
                 {job.status === "running" && (
                   <button
                     onClick={() => handleStop(job.id)}
-                    className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold hover:bg-rose-100 transition-colors"
+                    disabled={stoppingJobId === job.id}
+                    className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold hover:bg-rose-100 transition-colors disabled:opacity-50 inline-flex items-center gap-1.5"
                   >
-                    Stop Job
+                    {stoppingJobId === job.id ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        Stopping...
+                      </>
+                    ) : (
+                      "Stop Job"
+                    )}
                   </button>
                 )}
               </div>

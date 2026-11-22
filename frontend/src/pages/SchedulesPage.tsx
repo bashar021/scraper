@@ -3,6 +3,7 @@ import {
   Calendar,
   CheckCircle,
   Clock,
+  Loader2,
   Play,
   Plus,
   RotateCw,
@@ -37,6 +38,9 @@ export const SchedulesPage: React.FC<SchedulesPageProps> = ({
 }) => {
   const [modalOpen, setModalOpen] = useState(parseUrlState().modal === "schedule");
   const [editingSchedule, setEditingSchedule] = useState<ScraperSchedule | null>(null);
+  const [triggeringScheduleId, setTriggeringScheduleId] = useState<string | null>(null);
+  const [togglingScheduleId, setTogglingScheduleId] = useState<string | null>(null);
+  const [deletingScheduleId, setDeletingScheduleId] = useState<string | null>(null);
 
   useEffect(() => {
     return onUrlStateChange((state) => {
@@ -45,32 +49,41 @@ export const SchedulesPage: React.FC<SchedulesPageProps> = ({
   }, []);
 
   const handleToggle = async (schedule: ScraperSchedule) => {
+    setTogglingScheduleId(schedule.id);
     try {
       await updateSchedule(schedule.id, { is_enabled: !schedule.is_enabled });
       onRefresh();
     } catch (e: any) {
       alert(`Toggle failed: ${e.message}`);
+    } finally {
+      setTogglingScheduleId(null);
     }
   };
 
   const handleDelete = async (id: string) => {
     if (confirm("Delete this recurring schedule permanently?")) {
+      setDeletingScheduleId(id);
       try {
         await deleteSchedule(id);
         onRefresh();
       } catch (e: any) {
         alert(`Delete failed: ${e.message}`);
+      } finally {
+        setDeletingScheduleId(null);
       }
     }
   };
 
   const handleTrigger = async (id: string) => {
+    setTriggeringScheduleId(id);
     try {
       await triggerScheduleNow(id);
       alert("Job triggered successfully! It is now running in the background.");
       onRefresh();
     } catch (e: any) {
       alert(`Trigger failed: ${e.message}`);
+    } finally {
+      setTriggeringScheduleId(null);
     }
   };
 
@@ -142,8 +155,10 @@ export const SchedulesPage: React.FC<SchedulesPageProps> = ({
 
                     <button
                       onClick={() => handleToggle(sched)}
-                      className="text-xs text-slate-500 hover:text-slate-900 underline font-medium"
+                      disabled={togglingScheduleId === sched.id}
+                      className="text-xs text-slate-500 hover:text-slate-900 underline font-medium disabled:opacity-50 inline-flex items-center gap-1"
                     >
+                      {togglingScheduleId === sched.id && <Loader2 className="w-3 h-3 animate-spin text-slate-500" />}
                       {sched.is_enabled ? "Pause" : "Resume"}
                     </button>
                   </div>
@@ -186,10 +201,20 @@ export const SchedulesPage: React.FC<SchedulesPageProps> = ({
                 <div className="flex items-center justify-between pt-2 border-t border-slate-100">
                   <button
                     onClick={() => handleTrigger(sched.id)}
-                    className="px-3 py-1.5 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                    disabled={triggeringScheduleId === sched.id}
+                    className="px-3 py-1.5 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50"
                   >
-                    <Play className="w-3.5 h-3.5 fill-cyan-800" />
-                    Run Now
+                    {triggeringScheduleId === sched.id ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-cyan-800" />
+                        Starting...
+                      </>
+                    ) : (
+                      <>
+                        <Play className="w-3.5 h-3.5 fill-cyan-800" />
+                        Run Now
+                      </>
+                    )}
                   </button>
 
                   <div className="flex items-center gap-2">
@@ -205,9 +230,14 @@ export const SchedulesPage: React.FC<SchedulesPageProps> = ({
                     </button>
                     <button
                       onClick={() => handleDelete(sched.id)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                      disabled={deletingScheduleId === sched.id}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors disabled:opacity-50"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      {deletingScheduleId === sched.id ? (
+                        <Loader2 className="w-4 h-4 animate-spin text-rose-600" />
+                      ) : (
+                        <Trash2 className="w-4 h-4" />
+                      )}
                     </button>
                   </div>
                 </div>

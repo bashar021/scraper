@@ -6,6 +6,7 @@ import {
   Key,
   ShieldCheck,
   Eye,
+  Loader2,
   X,
   FileCheck2,
   HardDriveDownload,
@@ -38,6 +39,7 @@ export const DatasetsPage: React.FC<DatasetsPageProps> = ({
   const [mapKeys, setMapKeys] = useState<DatasetMapKey[]>([]);
   const [totalMapKeys, setTotalMapKeys] = useState(0);
   const [loadingMap, setLoadingMap] = useState(false);
+  const [deletingDatasetId, setDeletingDatasetId] = useState<string | null>(null);
 
   // Sync state on popstate / back button
   useEffect(() => {
@@ -116,11 +118,14 @@ export const DatasetsPage: React.FC<DatasetsPageProps> = ({
         `Delete dataset "${datasetName}"? Active media links will be uncategorized, but their memory map entries are preserved.`
       )
     ) {
+      setDeletingDatasetId(id);
       try {
         await deleteDataset(id);
         onRefresh();
       } catch (e: any) {
         alert(e.message);
+      } finally {
+        setDeletingDatasetId(null);
       }
     }
   };
@@ -183,10 +188,15 @@ export const DatasetsPage: React.FC<DatasetsPageProps> = ({
                     </div>
                     <button
                       onClick={() => handleDelete(d.id, d.name)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                      disabled={deletingDatasetId === d.id}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors disabled:opacity-50"
                       title="Delete Dataset"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      {deletingDatasetId === d.id ? (
+                        <Loader2 className="w-4 h-4 animate-spin text-rose-600" />
+                      ) : (
+                        <Trash2 className="w-4 h-4" />
+                      )}
                     </button>
                   </div>
 

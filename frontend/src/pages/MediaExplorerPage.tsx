@@ -6,6 +6,7 @@ import {
   FolderInput,
   Image as ImageIcon,
   Layers,
+  Loader2,
   RefreshCw,
   Search,
   Square,
@@ -50,6 +51,10 @@ export const MediaExplorerPage: React.FC<MediaExplorerPageProps> = ({
   const [loading, setLoading] = useState(false);
   const [batchCategoryModal, setBatchCategoryModal] = useState(false);
   const [targetCatId, setTargetCatId] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [isBatchDeleting, setIsBatchDeleting] = useState(false);
+  const [isExportingZip, setIsExportingZip] = useState(false);
+  const [isUpdatingCategory, setIsUpdatingCategory] = useState(false);
 
   // Sync state on popstate (browser back/forward)
   useEffect(() => {
@@ -151,11 +156,14 @@ export const MediaExplorerPage: React.FC<MediaExplorerPageProps> = ({
         "Delete this image? Its deduplication hash key will be permanently kept in memory so it is never re-downloaded from the internet."
       )
     ) {
+      setDeletingId(id);
       try {
         await deleteImage(id);
         fetchImages();
       } catch (err: any) {
         alert(`Delete error: ${err.message}`);
+      } finally {
+        setDeletingId(null);
       }
     }
   };
@@ -167,18 +175,22 @@ export const MediaExplorerPage: React.FC<MediaExplorerPageProps> = ({
         `Delete ${selectedIds.length} selected images? Their deduplication keys will be permanently kept in memory so they are never downloaded again.`
       )
     ) {
+      setIsBatchDeleting(true);
       try {
         await batchDeleteImages(selectedIds);
         setSelectedIds([]);
         fetchImages();
       } catch (e: any) {
         alert(e.message);
+      } finally {
+        setIsBatchDeleting(false);
       }
     }
   };
 
   const handleDownloadZip = async () => {
     if (!selectedIds.length) return;
+    setIsExportingZip(true);
     try {
       const blob = await downloadImagesZip(selectedIds);
       const url = window.URL.createObjectURL(blob);
@@ -190,11 +202,14 @@ export const MediaExplorerPage: React.FC<MediaExplorerPageProps> = ({
       a.remove();
     } catch (e: any) {
       alert(`Download error: ${e.message}`);
+    } finally {
+      setIsExportingZip(false);
     }
   };
 
   const handleBatchCategory = async () => {
     if (!selectedIds.length) return;
+    setIsUpdatingCategory(true);
     try {
       await batchUpdateCategory(selectedIds, targetCatId || null);
       setBatchCategoryModal(false);
@@ -202,6 +217,8 @@ export const MediaExplorerPage: React.FC<MediaExplorerPageProps> = ({
       fetchImages();
     } catch (e: any) {
       alert(e.message);
+    } finally {
+      setIsUpdatingCategory(false);
     }
   };
 
@@ -322,10 +339,11 @@ export const MediaExplorerPage: React.FC<MediaExplorerPageProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={handleDownloadZip}
-                className="px-3 py-1.5 rounded-lg bg-cyan-600 text-white hover:bg-cyan-500 font-semibold flex items-center gap-1.5 shadow-sm transition-colors"
+                disabled={isExportingZip}
+                className="px-3 py-1.5 rounded-lg bg-cyan-600 text-white hover:bg-cyan-500 font-semibold flex items-center gap-1.5 shadow-sm transition-colors disabled:opacity-50"
               >
-                <Download className="w-3.5 h-3.5" />
-                Export ZIP
+                {isExportingZip ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+                {isExportingZip ? "Exporting..." : "Export ZIP"}
               </button>
               <button
                 onClick={() => setBatchCategoryModal(true)}
@@ -336,10 +354,11 @@ export const MediaExplorerPage: React.FC<MediaExplorerPageProps> = ({
               </button>
               <button
                 onClick={handleBatchDelete}
-                className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-semibold flex items-center gap-1.5 transition-colors"
+                disabled={isBatchDeleting}
+                className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50"
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                Delete Selected
+                {isBatchDeleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+                {isBatchDeleting ? "Deleting..." : "Delete Selected"}
               </button>
             </div>
           </div>
@@ -363,7 +382,15 @@ export const MediaExplorerPage: React.FC<MediaExplorerPageProps> = ({
       </div>
 
       {/* Media Grid */}
-      {images.length === 0 ? (
+      {loading && images.length === 0 ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <div key={i} className="aspect-square rounded-xl bg-slate-200/60 animate-pulse border border-slate-200 flex items-center justify-center">
+              <ImageIcon className="w-6 h-6 text-slate-300 animate-pulse" />
+            </div>
+          ))}
+        </div>
+      ) : images.length === 0 ? (
         <div className="p-16 text-center border border-dashed border-slate-200 rounded-2xl bg-white shadow-xs">
           <ImageIcon className="w-10 h-10 text-slate-400 mx-auto mb-2" />
           <p className="text-sm text-slate-500">No media items found matching current filters.</p>
@@ -404,10 +431,15 @@ export const MediaExplorerPage: React.FC<MediaExplorerPageProps> = ({
                   <button
                     type="button"
                     onClick={(e) => handleSingleDelete(img.id, e)}
-                    className="absolute top-2 right-2 p-1.5 rounded-lg bg-white/90 hover:bg-rose-600 text-slate-600 hover:text-white transition-all border border-slate-200 opacity-80 group-hover:opacity-100 z-10 shadow-xs"
+                    disabled={deletingId === img.id}
+                    className="absolute top-2 right-2 p-1.5 rounded-lg bg-white/90 hover:bg-rose-600 text-slate-600 hover:text-white transition-all border border-slate-200 opacity-80 group-hover:opacity-100 z-10 shadow-xs disabled:opacity-50"
                     title="Delete Image (keeps deduplication hash forever)"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    {deletingId === img.id ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-rose-600" />
+                    ) : (
+                      <Trash2 className="w-3.5 h-3.5" />
+                    )}
                   </button>
                 </div>
 
@@ -420,10 +452,15 @@ export const MediaExplorerPage: React.FC<MediaExplorerPageProps> = ({
                     <button
                       type="button"
                       onClick={(e) => handleSingleDelete(img.id, e)}
-                      className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                      disabled={deletingId === img.id}
+                      className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors disabled:opacity-50"
                       title="Delete Image"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      {deletingId === img.id ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-rose-600" />
+                      ) : (
+                        <Trash2 className="w-3.5 h-3.5" />
+                      )}
                     </button>
                     <input
                       type="checkbox"
