@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: scraper-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: Dockerfile
+    plan: free
+    region: oregon
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: OMNISCRAPE_DEBUG
+        value: false
+      - key: CORS_ORIGINS
+        value: "*"
