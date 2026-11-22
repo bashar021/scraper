@@ -16,6 +16,9 @@ dist-ssr/
 .env.production.local
 !.env.example
 
+# Netlify
+.netlify/
+
 # OS and IDE files
 .DS_Store
 .idea/
